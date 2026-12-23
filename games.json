@@ -1,5 +1,19 @@
 [
   {
+    "id": "neon-roll",
+    "title": "Neon Roll",
+    "category": "Racing",
+    "description": "Race seven rivals on twisting skyways above a neon city.",
+    "instructions": "Pick a circuit and start the race. Your cyan ball accelerates automatically. Steer onto blue pads for a burst of speed, collect gold rings to recharge your boost, and jump over the orange barriers. Finish higher, race faster and grab more rings to raise your score.",
+    "controls": "Steer with A/D or the arrow keys, jump with Space and hold Shift to boost. On a phone, use the on-screen controls.",
+    "thumbnail": "assets/thumbnails/neon-roll.webp",
+    "url": "games/neon-roll/",
+    "featured": true,
+    "background": "#24144d",
+    "dark": true,
+    "scoreLabel": "High score"
+  },
+  {
     "id": "bottle-flip",
     "title": "Bottle Flip!",
     "category": "Skill",
