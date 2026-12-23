@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Stack It</title>
+  <link rel="stylesheet" href="../arcade.css">
+</head>
+<body style="--bg:#b479ee">
+<canvas tabindex="0" aria-label="Stack It. Drop a block with Space or a tap."></canvas>
+<script src="../arcade.js"></script>
+<script>
+const palette=[
+  ['#92f4ff','#36bfff','#106dbc'],['#ff9db8','#ff5285','#c3255d'],
+  ['#ffed94','#ffb533','#fa6e37'],['#9cffea','#25e2b3','#13a083']
+];
+let tower,active,offcuts,count,camera,perfect,travel,limit,scale,fall;
+function sizeTower(){scale=Math.min(1,w/550);limit=w/2/scale-96}
+function block(x,y,size,index){return {x,y,size,index}}
+function spawn(){
+  travel=0;
+  active=block(count%2?limit:-limit,420-42*count,tower.at(-1).size,count+1);
+}
+function restart(){
+  sizeTower();tower=[block(0,462,182,0)];offcuts=[];count=0;camera=0;perfect=0;fall=0;
+  spawn();stats('Height 0');hint('Tap or press Space to stack');
+}
+window.addEventListener('resize',sizeTower);
+function drop(){
+  if(ended||fall)return;
+  hint('');
+  const top=tower.at(-1),dx=active.x-top.x;
+  if(Math.abs(dx)>=active.size){
+    offcuts.push({...active,velocity:0,side:Math.sign(dx),spin:0});
+    fall=.56;tone(230,.5,60);return;
+  }
+  if(Math.abs(dx)<6){
+    active.x=top.x;perfect=.53;tone(870,.2,1450);
+  } else {
+    offcuts.push({...active,size:Math.abs(dx),x:active.x+Math.sign(dx)*top.size/2-dx/2,velocity:0,side:Math.sign(dx),spin:0});
+    active.size-=Math.abs(dx);active.x-=dx/2;tone(255+count*9,.16,365);
+  }
+  tower.push(active);count++;score(count);stats('Height '+count);spawn();
+}
+canvas.onpointerdown=e=>{if(e.isPrimary&&e.button===0){canvas.focus();drop()}};
+window.onkeydown=e=>{if(e.code==='Space'&&!e.repeat&&!e.target.closest('button')){e.preventDefault();drop()}};
+function update(dt){
+  perfect=Math.max(0,perfect-dt);
+  if(fall){
+    fall-=dt;if(fall<=0){fall=.001;finish('Tower down!',count+' blocks stacked.')}
+  } else {
+    travel+=dt*(1.73+Math.min(count*.064,1.35));
+    active.x=(count%2?1:-1)*limit*Math.cos(travel);
+  }
+  camera+=(Math.max(0,count-4)*42-camera)*(1-Math.exp(-dt*10));
+  for(let piece of offcuts){
+    piece.velocity+=dt*1590;piece.y+=dt*piece.velocity;
+    piece.x+=dt*piece.side*80;piece.spin+=piece.side*dt*2;
+  }
+  offcuts=offcuts.filter(p=>p.y+camera<770);
+}
+function drawBlock(b){
+  const [light,front,side]=palette[b.index%4],a=b.size/2;
+  ctx.save();ctx.translate(b.x,b.y+camera);ctx.rotate(b.spin||0);
+  polygon([[-a,0],[a,0],[a,42],[-a,42]],front,3);
+  polygon([[-a,0],[-a+29,-20],[a+29,-20],[a,0]],light,3);
+  polygon([[a,0],[a+29,-20],[a+29,22],[a,42]],side,3);
+  ctx.fillStyle='#ffffff70';ctx.fillRect(-a+2,2,Math.max(0,b.size-4),4);ctx.restore();
+}
+function render(){
+  backdrop('#8854f3','#e4a5fb','#ffd7a0');
+  for(let i=0;i<48;i++)circle(((i*113)%997/997-.5)*w,(i*87)%580,i%3+1,'#fff9');
+  for(let i=-12;i<12;i++){
+    let x=i*66,y=435+67*Math.sin(i*3.9);
+    ctx.fillStyle='#7c4ca85e';ctx.fillRect(x,y,62,300);
+    ctx.fillStyle='#ffe0bb88';for(let j=0;j<15;j++)ctx.fillRect(x+9+j%3*16,y+12+Math.floor(j/3)*22,9,12);
+  }
+  ctx.save();ctx.scale(scale,1);ctx.translate(-14,0);
+  if(count<5){ctx.fillStyle=ink;ctx.fillRect(-88,504,176,150)}
+  tower.slice(-13).forEach(drawBlock);
+  if(!fall)drawBlock(active);offcuts.forEach(drawBlock);ctx.restore();
+  if(perfect)caption('Perfect!',160);
+}
+mount(restart);drawLoop(update,render);
+</script></body></html>

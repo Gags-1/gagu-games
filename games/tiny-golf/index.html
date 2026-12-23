@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiny Golf</title>
+<link rel="stylesheet" href="../arcade.css">
+</head>
+<body style="--bg:#99ec51">
+<canvas tabindex="0" aria-label="Tiny Golf. Pull back to aim and release. Arrow keys to aim and change power. Space to hit."></canvas>
+<script src="../arcade.js"></script>
+<script>
+// All holes use the same court coordinates, independent of device size.
+const holes=[
+  {tee:[-76,332],cup:[72,62],walls:[]},
+  {tee:[0,330],cup:[0,50],walls:[[-41,175,82,21]]},
+  {tee:[100,330],cup:[-90,52],walls:[[-154,233,166,18],[14,119,140,18]]},
+  {tee:[-99,326],cup:[94,61],walls:[[-38,206,19,186],[39,0,19,170]]},
+  {tee:[0,329],cup:[0,56],walls:[[-68,235,136,17],[-154,132,99,17],[55,132,99,17]]}
+];
+let level,strokes,ball,angle,speed,pointer,transition,aiming;
+const radius=9,greenWidth=308,greenHeight=392;
+function scale(){return Math.min((w-48)/greenWidth,innerHeight<470?1.06:1.21)}
+function load(){
+  const course=holes[level];
+  ball={x:course.tee[0],y:course.tee[1],vx:0,vy:0};
+  pointer=null;transition=0;angle=-Math.PI/2;speed=325;aiming=false;
+  stats('Hole '+(level+1)+'/5','Strokes '+strokes);
+  hint('Pull back from the ball to shoot');
+}
+function restart(){strokes=level=0;load()}
+function canHit(){return !ended&&!transition&&ball.vx===0&&ball.vy===0}
+function pos(e){
+  const p=point(e);
+  return {x:p.x/scale(),y:(p.y-320)/scale()+196};
+}
+function aim(e){
+  const p=pos(e);
+  angle=Math.atan2(ball.y-p.y,ball.x-p.x);
+  speed=clamp(Math.hypot(p.x-ball.x,p.y-ball.y)*5.4,0,710);
+  aiming=true;
+}
+function hit(){
+  if(!canHit()||speed<22)return;
+  ball.vx=Math.cos(angle)*speed;ball.vy=Math.sin(angle)*speed;
+  strokes++;aiming=false;hint('');stats('Hole '+(level+1)+'/5','Strokes '+strokes);
+  tone(470,.12,190);
+}
+canvas.onpointerdown=e=>{
+  if(!canHit()||!e.isPrimary)return;
+  const p=pos(e);
+  if(Math.hypot(ball.x-p.x,ball.y-p.y)>47)return;
+  canvas.focus();pointer=e.pointerId;canvas.setPointerCapture(pointer);aim(e);
+};
+canvas.onpointermove=e=>{if(e.pointerId===pointer)aim(e)};
+canvas.onpointerup=e=>{if(e.pointerId===pointer){aim(e);pointer=null;hit()}};
+canvas.onpointercancel=()=>{pointer=null;aiming=false};
+window.onkeydown=e=>{
+  if(!canHit()||e.target.closest('button')||(!e.key.startsWith('Arrow')&&e.code!=='Space'))return;
+  e.preventDefault();aiming=true;
+  if(e.key==='ArrowRight')angle+=.065;
+  if(e.key==='ArrowLeft')angle-=.065;
+  if(e.key==='ArrowUp')speed=Math.min(710,speed+24);
+  if(e.key==='ArrowDown')speed=Math.max(24,speed-24);
+  if(e.code==='Space'&&!e.repeat)hit();
+};
+function bump(x,y,width,height){
+  const dx=ball.x-clamp(ball.x,x,x+width),dy=ball.y-clamp(ball.y,y,y+height);
+  const d=Math.hypot(dx,dy);
+  if(!d||d>=radius)return;
+  const nx=dx/d,ny=dy/d;
+  ball.x+=nx*(radius-d);ball.y+=ny*(radius-d);
+  const normal=ball.vx*nx+ball.vy*ny;
+  if(normal<0){ball.vx-=1.78*nx*normal;ball.vy-=1.78*ny*normal;tone(245,.08)}
+}
+const bounds=[[-184,-20,30,432],[154,-20,30,432],[-154,-30,308,30],[-154,392,308,30]];
+function update(dt){
+  if(transition){
+    transition-=dt;
+    if(transition<=0){
+      if(level===4){score(strokes);transition=1;finish('Course clear!',strokes+' strokes across five holes.')}
+      else{level++;load()}
+    }
+    return;
+  }
+  if(!ball.vx&&!ball.vy)return;
+  const {walls,cup}=holes[level];
+  const steps=Math.ceil(dt*165),tick=dt/steps;
+  for(let n=0;n<steps;n++){
+    ball.x+=ball.vx*tick;ball.y+=ball.vy*tick;
+    bounds.forEach(edge=>bump(...edge));walls.forEach(edge=>bump(...edge));
+    const velocity=Math.hypot(ball.vx,ball.vy);
+    if(Math.hypot(ball.x-cup[0],ball.y-cup[1])<15&&velocity<485){
+      transition=.88;tone(600,.28,1350);return;
+    }
+    const friction=Math.max(0,1-(104+velocity*.48)*tick/Math.max(velocity,.01));
+    ball.vx*=friction;ball.vy*=friction;
+    if(!friction){hint('Pull back to shoot again');speed=285;return}
+  }
+}
+function render(){
+  backdrop('#92e841','#55c44c');
+  for(let i=0;i<112;i++){
+    const x=Math.sin(i*317.2)*.5*w,y=(i*79.123)%645;
+    if(i%8===0){circle(x,y,6,'white');circle(x,y,3,'#ffcc21')}
+    else {ctx.fillStyle='#15983842';ctx.fillRect(x,y,8,4)}
+  }
+  ctx.save();ctx.translate(0,320);ctx.scale(scale(),scale());ctx.translate(0,-196);
+  ctx.fillStyle='#146544';ctx.fillRect(-166,-10,332,421);
+  ctx.fillStyle='#fbd46e';ctx.fillRect(-166,-12,332,416);
+  ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.strokeRect(-166,-12,332,416);
+  for(let i=0;i<8;i++){
+    ctx.fillStyle=i%2?'#42c16a':'#53ce72';ctx.fillRect(-154,i*49,308,49);
+  }
+  ctx.strokeRect(-154,0,308,392);
+  const {walls,cup:[x,y]}=holes[level];
+  for(const [a,b,width,height] of walls){
+    ctx.fillStyle='#ffe19c';ctx.fillRect(a,b,width,height);
+    ctx.fillStyle='#e39b3d';ctx.fillRect(a,b+height-6,width,6);
+    ctx.strokeRect(a,b,width,height);
+  }
+  circle(x,y,17,'#f9ffe4');circle(x,y,14,ink);
+  ctx.fillStyle='white';ctx.fillRect(x-2,y-57,4,55);
+  polygon([[x-2,y-57],[x+31,y-46],[x-2,y-35]],'#ff543d',2);
+  const {x:bx,y:by}=ball;
+  if(aiming&&canHit()){
+    for(let j=18;j<18+speed*.22;j+=11)circle(bx+Math.cos(angle)*j,by+Math.sin(angle)*j,3,'white',1);
+  }
+  if(!transition){
+    circle(bx,by+3,10,'#106834a8');circle(bx,by,radius,'#fff',2);circle(bx+3,by+3,2,'#cfdfec');
+  }
+  ctx.restore();
+  if(transition&&!ended)caption('In the cup!',319);
+}
+mount(restart);drawLoop(update,render);
+</script></body></html>

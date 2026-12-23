@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rocket Rush</title>
+<link rel="stylesheet" href="../arcade.css">
+</head>
+<body style="--bg:#231755">
+<canvas tabindex="0" aria-label="Rocket Rush. Drag or use left and right arrow keys to fly."></canvas>
+<script src="../arcade.js"></script>
+<script>
+let range,x,aim,lives,points,earned,elapsed,shield,nextWave,items,ready,pointer;
+const keys=new Set();
+const sky=Array.from({length:100},()=>[Math.random()-.5,Math.random()*h,Math.random()*2+.5]);
+function bounds(){
+  range=Math.min(365,w/2-28);
+  x=clamp(x,-range,range);aim=x;
+}
+window.addEventListener('resize',bounds);
+function restart(){
+  x=0;aim=0;bounds();lives=3;points=earned=elapsed=shield=0;
+  nextWave=.4;items=[];byId("stats").dataset.current="";ready=false;pointer=null;keys.clear();
+  stats('Score 0','♥ ♥ ♥');hint('Drag or use ← → to fly');
+}
+function begin(){
+  if(ended)return;
+  ready=true;hint('');canvas.focus({preventScroll:true});
+}
+canvas.onpointerdown=e=>{
+  if(!e.isPrimary||ended)return;
+  begin();pointer=e.pointerId;canvas.setPointerCapture(pointer);aim=point(e).x;
+};
+canvas.onpointermove=e=>{if(e.pointerId===pointer)aim=point(e).x};
+canvas.onlostpointercapture=()=>pointer=null;
+window.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','a','d'].includes(e.key)||ended)return;
+  e.preventDefault();begin();keys.add(e.key);
+};
+window.onkeyup=e=>keys.delete(e.key);
+window.onblur=()=>{keys.clear();if(ready&&!ended){ready=false;hint('Tap or press an arrow to resume')}};
+function wave(){
+  const lanes=Math.max(3,Math.floor(range*2/75));
+  const positions=Array.from({length:lanes},(_,i)=>((i+.5)/lanes*2-1)*range);
+  const number=Math.min(lanes-1,1+Math.floor(elapsed/12));
+  for(let j=0;j<=number;j++){
+    const px=positions.splice(Math.floor(Math.random()*positions.length),1)[0];
+    items.push({x:px,y:-40,bonus:j===number,r:j===number?15:20+Math.random()*8,spin:Math.random()*TAU});
+  }
+}
+function update(dt){
+  if(!ready)return;
+  elapsed+=dt;shield-=dt;nextWave-=dt;
+  if(nextWave<=0){wave();nextWave=Math.max(.59,1.06-elapsed*.012)}
+  const right=keys.has('ArrowRight')||keys.has('d'),left=keys.has('ArrowLeft')||keys.has('a');
+  if(right||left)aim=x+(right?1:-1)*440*dt;
+  x=clamp(x+clamp(aim-x,-dt*750,dt*750),-range,range);
+  for(const item of items){
+    item.y+=dt*(180+Math.min(elapsed*5.5,250));item.spin+=dt;
+    if(Math.hypot(item.x-x,item.y-507)<item.r+15){
+      if(item.bonus){earned+=5;tone(930,.18,1395);item.remove=true}
+      else if(shield<=0){
+        lives--;shield=1.25;item.remove=true;tone(196,.34,42);
+      }
+    }
+  }
+  items=items.filter(i=>!i.remove&&i.y<690);
+  points=Math.floor(elapsed)+earned;
+  const value=points+'-'+lives;
+  if(byId('stats').dataset.current!==value){
+    stats('Score '+points,'♥ '.repeat(lives));byId('stats').dataset.current=value;score(points);
+  }
+  if(lives===0)finish('Flight over!',points+' points · '+(earned/5)+' stars');
+}
+function render(){
+  backdrop('#130e38','#36208b','#9060f9');
+  for(const [x0,y0,r] of sky)circle(x0*w,(y0+elapsed*r*23)%h,r/1.4,'#ffffffc9');
+  if(w>840){
+    ctx.fillStyle='#bb80ff21';ctx.fillRect(-410,0,820,h);
+    circle(-w*.4,200,63,'#fa679c');
+    ctx.beginPath();ctx.ellipse(-w*.4,200,90,11,-.3,0,TAU);ctx.lineWidth=6;ctx.strokeStyle='#ffe95c';ctx.stroke();
+  }
+  for(const item of items){
+    if(item.bonus){star(item.x,item.y,item.r+4);continue}
+    ctx.save();ctx.translate(item.x,item.y);ctx.rotate(item.spin);
+    const r=item.r;
+    polygon(Array.from({length:9},(_,n)=>[Math.sin(TAU*n/9)*r,Math.cos(TAU*n/9)*r*(1-.13*(n%2))]),'#a08ac0',3);
+    circle(-r*.29,-r*.21,r*.32,'#584676');circle(r*.37,r*.16,r*.19,'#695583');ctx.restore();
+  }
+  if(!ready)caption(elapsed?'Paused':'Rocket Rush',267,Math.min(w*.12,50));
+  ctx.save();ctx.translate(x,507);
+  if(shield>0)circle(0,0,39,'#81fffc84',2);
+  polygon([[-10,24],[0,47+6*Math.sin(elapsed*37)],[11,24]],'#ffe052',3);
+  polygon([[-14,-2],[-29,30],[0,22],[29,30],[14,-2]],'#ff5144',3);
+  ctx.beginPath();ctx.moveTo(0,-40);ctx.quadraticCurveTo(26,-10,12,26);
+  ctx.lineTo(-12,26);ctx.quadraticCurveTo(-26,-10,0,-40);paint('#fffbec',3);
+  polygon([[-11,-22],[0,-40],[11,-22]],'#ff5636',3);
+  circle(0,-3,9,'#55e9ff',3);ctx.restore();
+}
+mount(restart);drawLoop(update,render);
+</script></body></html>

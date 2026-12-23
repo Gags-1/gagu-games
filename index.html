@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gagu Games • Free browser games</title>
+  <meta name="description" content="Play Bottle Flip!, Stack It, Tiny Golf and more free games in your browser. Pick a game and play instantly.">
+  <meta name="theme-color" content="#fffcf3">
+  <link rel="icon" href="assets/logo.svg">
+  <link rel="preload" href="assets/fonts/lilita.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body data-page="home">
+  <header id="header"></header>
+  <main class="container" id="main">
+    <noscript>Enable JavaScript to see the games.</noscript>
+    <section id="feature" aria-label="Featured games" aria-roledescription="carousel" hidden>
+      <img id="cover" alt="" fetchpriority="high">
+      <div class="feature-info">
+        <span class="tag"><span data-icon="star"></span> Featured game</span>
+        <div aria-live="polite" aria-atomic="true">
+          <h1 id="feature-title"></h1>
+          <p id="summary"></p>
+        </div>
+        <div class="actions">
+          <a id="start" class="button"><span data-icon="play"></span>Play now</a>
+          <button id="save" class="round" type="button"></button>
+        </div>
+      </div>
+      <div class="carousel">
+        <button class="round" id="prev" aria-label="Previous featured game" data-icon="prev"></button>
+        <button class="round" id="next" aria-label="Next featured game" data-icon="next"></button>
+      </div>
+      <div id="dots" aria-label="Select featured game"></div>
+    </section>
+    <section class="library" aria-labelledby="shelf">
+      <div class="shelf-top">
+        <h2 id="shelf">All games</h2>
+        <div id="filters" aria-label="Categories" role="group"></div>
+      </div>
+      <div id="cards" class="grid" aria-live="polite"></div>
+      <div id="empty" class="empty" hidden>
+        <span data-icon="controller"></span><h3></h3><p></p>
+        <a class="button" href="./">Browse games</a>
+      </div>
+    </section>
+  </main>
+  <footer></footer>
+</body>
+</html>

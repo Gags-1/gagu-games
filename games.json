@@ -1,0 +1,70 @@
+[
+  {
+    "id": "bottle-flip",
+    "title": "Bottle Flip!",
+    "category": "Skill",
+    "description": "Flip the bottle and stick the landing before the water runs out.",
+    "instructions": "Pick your label, liquid color and fill level, then start. Pull the slider toward red and release to flip. Land upright to lose one point of water. Miss and you lose three. Ease up after each landing as the bottle gets lighter.",
+    "controls": "Drag and release, or use the arrow keys and Enter.",
+    "thumbnail": "assets/thumbnails/bottle-flip.webp",
+    "url": "games/bottle-flip/",
+    "featured": true,
+    "background": "#91e4ff",
+    "scoreLabel": "Best streak"
+  },
+  {
+    "id": "stack-it",
+    "title": "Stack It",
+    "category": "Arcade",
+    "description": "Time each drop and build a tower high above the city.",
+    "instructions": "Drop each moving block onto the tower. Overhanging pieces fall away, leaving a smaller target. A perfect drop keeps the full block. Miss the tower and the run ends.",
+    "controls": "Tap, click or press Space to drop a block.",
+    "thumbnail": "assets/thumbnails/stack-it.webp",
+    "url": "games/stack-it/",
+    "featured": true,
+    "background": "#d2a5ff",
+    "scoreLabel": "Best tower"
+  },
+  {
+    "id": "tiny-golf",
+    "title": "Tiny Golf",
+    "category": "Sports",
+    "description": "Bank a shot off the walls and sink the ball in as few strokes as possible.",
+    "instructions": "Play five holes. Pull back from the ball to aim, then release. Longer pulls hit harder. Use the walls for bank shots and slow down near the cup. The lowest total score wins.",
+    "controls": "Drag back from the ball, or use the arrow keys and Space.",
+    "thumbnail": "assets/thumbnails/tiny-golf.webp",
+    "url": "games/tiny-golf/",
+    "featured": true,
+    "background": "#99ebff",
+    "scoreLabel": "Fewest strokes",
+    "lowerIsBetter": true
+  },
+  {
+    "id": "pair-pop",
+    "title": "Pair Pop",
+    "category": "Puzzle",
+    "description": "Flip the cards, remember their faces and match every pair.",
+    "instructions": "Turn over two cards at a time. Matches stay face up. Clear all eight pairs in as few moves as you can. Each new board shuffles the cards.",
+    "controls": "Select cards by touch, click or Tab and Enter.",
+    "thumbnail": "assets/thumbnails/pair-pop.webp",
+    "url": "games/pair-pop/",
+    "featured": true,
+    "background": "#ff98c6",
+    "scoreLabel": "Fewest moves",
+    "lowerIsBetter": true
+  },
+  {
+    "id": "rocket-rush",
+    "title": "Rocket Rush",
+    "category": "Arcade",
+    "description": "Dodge asteroids and collect stars on a wild ride through space.",
+    "instructions": "Pilot your rocket through the asteroid field. Every star is worth five points and each second in flight earns one point. The asteroids get faster with time. Three hits end your flight.",
+    "controls": "Drag or move left and right with the arrow keys.",
+    "thumbnail": "assets/thumbnails/rocket-rush.webp",
+    "url": "games/rocket-rush/",
+    "featured": true,
+    "background": "#523499",
+    "dark": true,
+    "scoreLabel": "High score"
+  }
+]

@@ -1,0 +1,31 @@
+@font-face{font-family:Lilita;src:url(../assets/fonts/lilita.woff)}
+@font-face{font-family:Nunito;src:url(../assets/fonts/nunito.woff);font-weight:200 1000}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{height:100dvh;background:var(--bg);margin:0;color:#19182d;font:bold 17px/1.3 Nunito,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+canvas,#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;outline:none}
+nav,#stats,.control,.play{display:flex;align-items:center;justify-content:center;gap:9px}
+nav{position:absolute;top:13px;left:15px;right:15px;justify-content:space-between;pointer-events:none}
+#stats,.control,.play,.panel{background:#fffdf4;border:3px solid #19182d;border-radius:16px;box-shadow:0 4px #19182d}
+.control{height:43px;width:43px;pointer-events:auto;border-radius:50%;flex-shrink:0}
+.control svg{width:21px;height:21px}
+#stats{font:400 21px Lilita,sans-serif;min-height:43px;padding:6px 15px}
+#stats span+span{padding-left:12px;border-left:2px solid #d1ccbf}
+#settings{display:flex;gap:9px}
+#hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:#19182d;color:white;border-radius:30px;font-weight:900;text-align:center;max-width:95%;width:max-content;padding:8px 18px;font-size:15px;pointer-events:none}
+[hidden]{display:none!important}
+#sheet{position:absolute;inset:0;background:#1a143e42;display:grid;place-items:center}
+.panel{max-width:90%;width:330px;padding:24px;text-align:center;box-shadow:0 6px #19182d}
+h1{font:400 38px/1 Lilita,sans-serif;margin:0}
+p{font-weight:800;margin:16px 0}
+.play{margin:12px auto 4px;padding:9px 25px;border-radius:35px;font:400 23px Lilita;background:#ffda39}
+button:active{transform:translateY(2px);box-shadow:0 1px #19182d}
+button:focus-visible{outline:3px solid #005ce6;outline-offset:2px}
+@media(max-width:520px),(max-height:440px){
+ nav{top:9px;left:9px;right:9px}
+ #stats{font-size:16px;min-height:35px;padding:5px 10px;gap:5px}
+ #stats span+span{padding-left:7px}
+ .control{width:36px;height:36px}
+ #settings{gap:6px}
+ #hint{font-size:13px;bottom:12px}
+}

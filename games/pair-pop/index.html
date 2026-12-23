@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pair Pop</title>
+<link rel="stylesheet" href="../arcade.css">
+<style>
+body{background:radial-gradient(circle at 51% 35%,#ffffff4a 1.5px,transparent 2px) 0 0/16px 16px,linear-gradient(#ff77aa,#ffb3c6);height:100dvh}
+#board{--side:min(91vw,calc(100dvh - 139px),590px);width:var(--side);height:var(--side);margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--side)*.03);perspective:1200px}
+.tile{background:none;border:none;position:relative;padding:0;transform-style:preserve-3d;transition:transform .23s;border-radius:16%}
+.tile span{position:absolute;inset:0;border:3px solid #19182d;box-shadow:0 4px #19182d;border-radius:16%;background:#9350ff;display:grid;place-items:center;color:white;font:400 calc(var(--side)*.15) Lilita;text-shadow:0 3px #281459;backface-visibility:hidden}
+.tile span:first-child:after{content:"";position:absolute;inset:6%;border-radius:15%;border:2px solid #bd87ff}
+.tile span+span{background:#fffaf2;transform:rotateY(180deg);font-size:calc(var(--side)*.11);text-shadow:none}
+.tile.up{transform:rotateY(180deg)}
+.tile.match{transform:rotateY(180deg) scale(.93)}
+.tile.match span+span{background:#ffe968}
+.tile:disabled{cursor:default}
+.tile:hover:not(:disabled) span:first-child{background:#b277ff}
+@media(max-height:440px){#board{--side:min(71vw,calc(100dvh - 110px))}.tile span{border-width:2px}}
+</style>
+</head>
+<body>
+<div id="board" aria-label="Memory cards"></div>
+<script src="../arcade.js"></script>
+<script>
+const faces=['⭐','🍉','🍒','⚡','🎲','🚀','👾','🎯'];
+const names=['Star','Melon','Cherries','Lightning','Dice','Rocket','Alien','Target'];
+let first,matches,moves,timer,busy;
+function updateStats(){stats('Pairs '+matches+'/8','Moves '+moves)}
+function reveal(button,id){
+  if(busy||ended||button.disabled)return;
+  button.classList.add('up');button.disabled=true;
+  button.setAttribute('aria-label',names[id]);tone(510+id*32);
+  if(!first){first=button;return}
+  moves++;
+  if(first.dataset.id===button.dataset.id){
+    matches++;first.classList.add('match');button.classList.add('match');
+    first=null;tone(810,.3,1440);
+    if(matches===8){
+      score(moves);
+      timer=setTimeout(()=>finish('All pairs found!',moves+' moves to clear the board.'),400);
+    }
+  }else{
+    busy=true;
+    timer=setTimeout(()=>{
+      for(const tile of [first,button]){
+        tile.classList.remove('up');tile.disabled=false;tile.setAttribute('aria-label',tile.dataset.label);
+      }
+      first=null;busy=false;tone(285,.13,170);
+    },800);
+  }
+  updateStats();
+}
+function restart(){
+  clearTimeout(timer);first=null;busy=false;moves=0;matches=0;
+  updateStats();hint('Find the matching pairs');
+  const deck=Array.from({length:16},(_,i)=>i%8);
+  for(let i=15;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];
+  }
+  byId('board').replaceChildren(...deck.map((id,i)=>{
+    const tile=document.createElement('button');
+    tile.className='tile';tile.dataset.id=id;tile.dataset.label='Card '+(i+1);
+    tile.setAttribute('aria-label',tile.dataset.label);
+    tile.innerHTML='<span>?</span><span>'+faces[id]+'</span>';
+    tile.onclick=()=>reveal(tile,id);return tile;
+  }));
+}
+mount(restart);
+</script></body></html>

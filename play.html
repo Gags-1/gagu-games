@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play • Gagu Games</title>
+  <meta name="theme-color" content="#fffcf3">
+  <link rel="icon" href="assets/logo.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body data-page="player">
+  <header id="header"></header>
+  <main id="main" class="container">
+    <noscript>Enable JavaScript to play.</noscript>
+    <a id="back" href="./"><span data-icon="back"></span>All games</a>
+    <div id="player" hidden>
+      <section id="console" aria-label="Game player">
+        <div id="stage">
+          <iframe id="game" title="Game" allow="fullscreen; autoplay" allowfullscreen></iframe>
+          <button id="exit" class="round" data-icon="collapse" aria-label="Exit full screen"></button>
+        </div>
+        <div class="toolbar">
+          <h1 id="game-title"></h1>
+          <div class="actions">
+            <button class="round" id="save"></button>
+            <button class="round" id="share" data-icon="share" aria-label="Share game" title="Share game"></button>
+            <button class="round" id="expand" data-icon="expand" aria-label="Full screen" title="Full screen"></button>
+          </div>
+        </div>
+      </section>
+      <aside id="instructions" aria-labelledby="how">
+        <div class="guide">
+          <h2 id="how">How to play</h2>
+          <p id="guide"></p>
+        </div>
+        <div class="guide">
+          <h2>Controls</h2><p id="controls"></p>
+          <div id="best" hidden></div>
+        </div>
+      </aside>
+    </div>
+    <section class="library" id="others" hidden>
+      <h2>More games</h2>
+      <div class="grid" id="cards"></div>
+    </section>
+    <div id="notice" role="status"></div>
+    <dialog id="share-dialog">
+      <h2>Share this game</h2>
+      <input aria-label="Game link" readonly>
+      <button class="button" id="copy">Copy link</button>
+      <button class="round" id="close" aria-label="Close" data-icon="close"></button>
+    </dialog>
+  </main>
+  <footer></footer>
+</body>
+</html>
