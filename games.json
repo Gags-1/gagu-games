@@ -80,5 +80,31 @@
     "background": "#523499",
     "dark": true,
     "scoreLabel": "High score"
+  },
+  {
+    "id": "long-cat",
+    "title": "Long Cat",
+    "category": "Skill",
+    "description": "Stretch a very long cat across the rooftops. Beware of the cucumbers.",
+    "instructions": "Hold to stretch across the gap and let go to land on the next roof. Too short and the cat falls. Too long and it meets the cucumber. Land on three fish in a row for the zoomies.",
+    "controls": "Press and hold, or hold Space. Release to land.",
+    "thumbnail": "assets/thumbnails/long-cat.webp",
+    "url": "games/long-cat/",
+    "featured": true,
+    "background": "#7fd8ff",
+    "scoreLabel": "Most gaps"
+  },
+  {
+    "id": "do-not-press",
+    "title": "Do Not Press",
+    "category": "Arcade",
+    "description": "A big red button begs you to leave it alone. You will not.",
+    "instructions": "Never do what the button says. If it begs you not to press, press it before the fuse runs out. If it asks you to press, keep your hands off. Every mistake costs one dignity, and you only have three.",
+    "controls": "Click or tap. Tab and Enter also work.",
+    "thumbnail": "assets/thumbnails/do-not-press.webp",
+    "url": "games/do-not-press/",
+    "featured": true,
+    "background": "#58dcc3",
+    "scoreLabel": "Most presses"
   }
 ]

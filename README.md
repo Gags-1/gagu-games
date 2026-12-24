@@ -2,7 +2,7 @@
 
 A browser arcade I built as a solo indie developer with OpenAI Codex. The games run on the player's device. The site uses plain HTML, CSS and JavaScript, with no server-side code or build step.
 
-The first five games are **Bottle Flip!**, **Stack It**, **Tiny Golf**, **Pair Pop** and **Rocket Rush**. Use the heart to save a favorite. Recent games and personal bests are saved in the current browser.
+The first five games are **Bottle Flip!**, **Stack It**, **Tiny Golf**, **Pair Pop** and **Rocket Rush**. **Long Cat** is a one-button game about stretching a cat between rooftops, and **Do Not Press** is an argument with a button. Use the heart to save a favorite. Recent games and personal bests are saved in the current browser.
 
 ## Repository layout
 
@@ -18,13 +18,15 @@ gagu-games/
 │   ├── fonts/                     Local fonts and licenses
 │   └── thumbnails/                Cover art
 ├── games/
-│   ├── arcade.css                 Shared controls for the four smaller games
+│   ├── arcade.css                 Shared controls for the six smaller games
 │   ├── arcade.js                  Shared drawing, sound and scoring helpers
 │   ├── bottle-flip/index.html     Self-contained Three.js game
 │   ├── stack-it/index.html
 │   ├── tiny-golf/index.html
 │   ├── pair-pop/index.html
-│   └── rocket-rush/index.html
+│   ├── rocket-rush/index.html
+│   ├── long-cat/index.html
+│   └── do-not-press/             Page, styles and game script
 └── README.md
 ```
 
